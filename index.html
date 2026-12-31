@@ -1,19 +1,19 @@
-<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>精品小游戏 · 海龟汤</title><style>
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;font-family:system-ui,sans-serif;background:#fff;color:#111}
-.wrap{max-width:880px;margin:0 auto;padding:28px 18px 60px;text-align:center}h1{font-size:42px;margin:10px 0 4px}.sub{color:#666;margin-bottom:22px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{width:100%;height:100%;overflow-x:hidden;overscroll-behavior:none}body{margin:0;font-family:system-ui,sans-serif;background:#fff;color:#111;position:fixed;inset:0}
+.wrap{height:100dvh;max-width:520px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) 18px max(16px,env(safe-area-inset-bottom));text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;overflow:hidden}h1{font-size:clamp(30px,9vw,42px);margin:0}.sub{color:#666;margin:0;font-size:14px}
 button{border:1px solid #111;background:#fff;color:#111;border-radius:999px;padding:12px 24px;font-size:16px;cursor:pointer;transition:transform .15s;min-width:132px}
 button:active{transform:scale(.97)}.primary{background:#111;color:#fff}
 .meta{color:#888;font-size:13px}
-.wheelbox{text-align:center;margin:26px 0}.wheelwrap{position:relative;width:min(420px,92vw);margin:0 auto}.wheelwrap canvas{width:100%;height:auto;display:block;will-change:transform;transform:translateZ(0);backface-visibility:hidden}.pointer{position:absolute;top:-4px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:16px solid transparent;border-right:16px solid transparent;border-top:34px solid #111;z-index:2}
+.wheelbox{text-align:center;margin:10px 0;width:100%}.wheelwrap{position:relative;width:min(88vw,420px,52dvh);margin:0 auto}.wheelwrap canvas{width:100%;height:auto;display:block;will-change:transform;transform:translateZ(0);backface-visibility:hidden}.pointer{position:absolute;top:-4px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:16px solid transparent;border-right:16px solid transparent;border-top:34px solid #111;z-index:2}
 .modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);align-items:center;justify-content:center;padding:20px;z-index:9}
 .modal.show{display:flex}.sheet{position:relative;background:#fff;border-radius:24px;padding:26px 22px;max-width:340px;width:100%;text-align:center;animation:pop .25s}.close{position:absolute;top:10px;right:10px;min-width:36px;width:36px;height:36px;padding:0;border-radius:50%;font-size:20px;line-height:1}.hub{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:54px;height:54px;border:1px solid #111;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:22px;z-index:2;pointer-events:none}
 @keyframes pop{from{transform:scale(.92);opacity:0}}.sheet h2{font-size:24px;margin:8px 0}.sheet p{color:#444;line-height:1.7}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body><div class="wrap">
 <h1>精品小游戏</h1><div class="sub">不用道具 · 不尴尬 · 不熟也能玩 · 转盘抽一个</div>
-<div class="wheelbox"><div class="wheelwrap"><div class="pointer"></div><canvas id="wheel" width="840" height="840"></canvas><div class="hub">抽</div></div><br><button class="primary" id="spin">转一下</button><div class="meta" id="seen" style="margin-top:12px"></div></div>
-<div style="margin:10px 0 30px"><button id="soupBtn">海龟汤 · 随机一题</button><div class="meta" style="margin-top:10px">汤池 300 题 · 点开随机抽一题</div></div>
+<div class="wheelbox"><div class="wheelwrap"><div class="pointer"></div><canvas id="wheel" width="840" height="840"></canvas><div class="hub">抽</div></div><br><button class="primary" id="spin">转一下</button></div>
+<div style="margin:4px 0"><button id="soupBtn">海龟汤 · 随机一题</button><div class="meta" style="margin-top:10px">汤池 300 题 · 点开随机抽一题</div></div>
 </div>
 <div class="modal" id="modal"><div class="sheet"><button class="close" onclick="closeModal()" aria-label="关闭">×</button><div class="meta" id="mcat"></div><h2 id="mname"></h2><p id="mrule"></p><p class="meta" id="mpeople"></p><p id="mbottom" style="display:none"></p><button id="reveal" style="display:none" onclick="let b=document.getElementById('mbottom');let on=b.style.display=='none';b.style.display=on?'block':'none';this.textContent=on?'隐藏汤底／答案':'看汤底／答案'">看汤底／答案</button><br><br>
 <button class="primary" onclick="closeModal()">就玩这个</button> <button id="againBtn">再转一次</button></div></div>
@@ -1523,9 +1523,6 @@ const SOUPS=[
 ].map(s=>({name:'海龟汤 #'+s.id,cat:'海龟汤',people:'3-8人',rule:'玩家轮流问是非题，主持人只答是／不是／无关。汤面：'+s.surface,bottom:s.bottom}));
 const SLOTS=GAMES.filter(g=>g.cat!='海龟汤'); // 转盘85个非海龟汤游戏，海龟汤隔离到下方按钮
 const N=SLOTS.length,SEG=360/N;
-// 本次会话检测：只存内存，退出/刷新重进即归0
-const seen=new Set();
-function seenText(){document.getElementById('seen').textContent=seen.size>=N?'本次 '+N+' 个已全部转完 · 可以玩下面的海龟汤了':('本次已转到 '+seen.size+' / '+N)}
 let angle=-90-SEG/2,spinning=false;
 function draw(){let cv=document.getElementById('wheel'),x=cv.getContext('2d');x.clearRect(0,0,840,840);
 for(let i=0;i<N;i++){let a=i*SEG*Math.PI/180,b=(i+1)*SEG*Math.PI/180;
@@ -1536,7 +1533,7 @@ x.fillStyle=i%2?'#111':'#fff';x.font='bold 19px system-ui';x.textAlign='right';x
 x.fillText(String(i+1),392,0);x.restore()}
 x.beginPath();x.arc(420,420,400,0,Math.PI*2);x.strokeStyle='#111';x.lineWidth=3;x.stroke();
 }
-draw();seenText();document.getElementById('wheel').style.transform='rotate('+angle+'deg) translateZ(0)';
+draw();document.getElementById('wheel').style.transform='rotate('+angle+'deg) translateZ(0)';
 function spin(){if(spinning)return;spinning=true;
 let win=Math.floor(Math.random()*N);
 let target=360*6-90-(win*SEG+SEG/2);
@@ -1546,7 +1543,7 @@ cv.style.transform='rotate('+angle+'deg) translateZ(0)';
 if(k<1)requestAnimationFrame(frame);else{spinning=false;show(win)}}
 requestAnimationFrame(frame)}
 document.getElementById('spin').onclick=spin;
-function show(idx){seen.add(idx);seenText();
+function show(idx){
 let g=SLOTS[idx];
 document.getElementById('againBtn').textContent='再转一次';
 document.getElementById('againBtn').onclick=()=>{closeModal();spin()};
